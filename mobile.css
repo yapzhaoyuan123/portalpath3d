@@ -1,0 +1,42 @@
+/* mobile.css - phone layout for PortalPath 3D. Only applies when mobile.js adds the class "pp-mobile" to <html>. */
+#pp-route-toggle { display: none; }
+
+html.pp-mobile input, html.pp-mobile select, html.pp-mobile textarea { font-size: 16px; }   /* stops iPhone zooming on focus */
+html.pp-mobile #canvas-container { touch-action: none; }
+
+/* top bar: compact, camera buttons scroll sideways */
+html.pp-mobile #app-shell header { top: calc(6px + env(safe-area-inset-top)) !important; left: 6px !important; right: 6px !important; gap: 6px !important; flex-wrap: nowrap !important; }
+html.pp-mobile #app-shell header > div:first-child { padding: 6px 10px !important; flex: 0 0 auto; }
+html.pp-mobile #session-badge { display: none; }
+html.pp-mobile #app-shell header > div:last-child { min-width: 0; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+html.pp-mobile #app-shell header > div:last-child::-webkit-scrollbar { display: none; }
+html.pp-mobile #app-shell header button { white-space: nowrap; flex: 0 0 auto; min-height: 38px; }
+
+/* route planner becomes a bottom sheet, opened with the Route button */
+html.pp-mobile #app-shell aside {
+  position: fixed !important; top: auto !important; left: 8px !important; right: 8px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important; width: auto !important; max-width: none !important;
+  max-height: 58vh; overflow-y: auto; padding: 14px !important; z-index: 35;
+  transform: translateY(125%); transition: transform .25s ease;
+}
+html.pp-mobile #app-shell aside.pp-open { transform: translateY(0); }
+html.pp-mobile #app-shell aside button, html.pp-mobile #app-shell aside select { min-height: 42px; }
+
+html.pp-mobile #pp-route-toggle:not(.pp-hide) {
+  display: flex; align-items: center; gap: 6px; position: fixed; left: 10px; z-index: 36;
+  bottom: calc(10px + env(safe-area-inset-bottom)); padding: 10px 16px; border-radius: 999px;
+  background: #f59e0b; color: #0f172a; font-weight: 700; font-size: 14px; border: 0; box-shadow: 0 6px 18px rgba(0,0,0,.4);
+}
+html.pp-mobile #pp-route-toggle.pp-opened { bottom: calc(58vh + 16px); }
+
+/* Block C level panel becomes a row above the Route button */
+html.pp-mobile #bc-level-hud[style*="block"] {
+  display: flex !important; flex-direction: row; align-items: center; gap: 6px; overflow-x: auto;
+  left: 8px !important; right: 8px !important; top: auto !important; min-width: 0 !important;
+  bottom: calc(64px + env(safe-area-inset-bottom)) !important; padding: 6px 8px !important; border-radius: 14px !important;
+}
+html.pp-mobile #bc-level-hud div { display: none; }
+html.pp-mobile #bc-level-hud button { margin-top: 0 !important; width: auto !important; flex: 0 0 auto; white-space: nowrap; padding: 9px 12px !important; }
+
+/* walking progress chip moves to the top so it never hides behind the panels */
+html.pp-mobile #wc-hud { bottom: auto !important; top: calc(58px + env(safe-area-inset-top)) !important; min-width: 0 !important; width: calc(100vw - 24px); font-size: 12px !important; }
