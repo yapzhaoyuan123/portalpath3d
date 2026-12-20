@@ -32,6 +32,7 @@ function bcNearestLabel(mesh, labels) {
 
 // Door + two windows on the wall of a room that faces the building centre (the corridor).
 function bcAddDoorAndWindows(room, w, d, h) {
+  if (window.PP_LITE) return;
   const p = room.position;
   const horizontal = Math.abs(p.x) > Math.abs(p.z);
   const nx = horizontal ? -Math.sign(p.x || 1) : 0;
@@ -56,16 +57,18 @@ function bcAddDoorAndWindows(room, w, d, h) {
     }
   };
   put(0.95, 1.55, 0x0b1220, 0, baseY + 0.78, true);                 // door
+  if (!window.PP_LOWQ) {
   const hm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.08), new THREE.MeshStandardMaterial({ color: BC_AMBER }));   // handle
   hm.position.set(p.x + nx * (off + 0.04) + tx * 0.3, baseY + 0.8, p.z + nz * (off + 0.04) + tz * 0.3); room.parent.add(hm);
   const sill = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.14), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));  // door step
   sill.position.set(p.x + nx * (off + 0.05), baseY + 0.04, p.z + nz * (off + 0.05)); sill.rotation.y = theta; room.parent.add(sill);
+  }
   if (h >= 1.9) {
     const wl = Math.min(1.0, (horizontal ? d : w) / 2 - 0.6);
     if (wl > 0.35) {
       put(0.8, 0.55, BC_GLASS, -(0.95 + wl * 0.6), baseY + 1.35, true); // window left
       put(0.8, 0.55, BC_GLASS, 0.95 + wl * 0.6, baseY + 1.35, true);    // window right
-      [-(0.95 + wl * 0.6), 0.95 + wl * 0.6].forEach((lat) => {          // window cross-bars + sill
+      if (!window.PP_LOWQ) [-(0.95 + wl * 0.6), 0.95 + wl * 0.6].forEach((lat) => {          // window cross-bars + sill
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, 0.03), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
         bar.position.set(p.x + nx * (off + 0.02) + tx * lat, baseY + 1.35, p.z + nz * (off + 0.02) + tz * lat); bar.rotation.y = theta; room.parent.add(bar);
         const ws = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
@@ -128,6 +131,7 @@ function bcGlassWall(wall) {
   const g = wall.parent, r = wall.geometry.parameters.radiusTop, h = wall.geometry.parameters.height;
   wall.userData.bcBase = true;
   wall.material = new THREE.MeshStandardMaterial({ color: BC_GLASS, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, roughness: 0.1 });
+  if (window.PP_LITE) return;                                          // phones: just the glass band
   const postMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
   const n = 24;
   for (let i = 0; i < n; i++) {
@@ -348,8 +352,10 @@ function bcForceLabel(s) {
 
 function bcApply() {
   const walking = bcWalking();
+  const walkLvl = (walking && window.PP_LOWQ && typeof avatar !== 'undefined' && avatar) ? bcLevelOfY(avatar.position.y) : null;
   bcAll.forEach(({ o, level, base }) => {
     let vis = true;
+    if (walking && walkLvl !== null) vis = base || level === walkLvl;   // phones: only the level you are walking on
     if (!walking) {
       if (bcSel === null) vis = base;
       else if (level > bcSel) vis = false;
@@ -376,7 +382,8 @@ function bcStep() {
     controls.target.lerpVectors(bcTween.ft, bcTween.tt, e);
     if (k >= 1) bcTween = null;
   }
-  const key = cameraMode + '|' + bcSel;
+  const wl = (bcWalking() && window.PP_LOWQ && typeof avatar !== 'undefined' && avatar) ? bcLevelOfY(avatar.position.y) : '';
+  const key = cameraMode + '|' + bcSel + '|' + wl;
   if (key !== bcKey) { bcKey = key; bcApply(); }
   if (bcHud && (bcTick++ % 20) === 0) {
     const p = document.getElementById('dest-location');
