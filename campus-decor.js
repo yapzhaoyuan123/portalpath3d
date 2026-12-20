@@ -79,6 +79,7 @@ function cdEntrance(g, s) {
 
 function decorateCampusBlocks(sceneRef) {
   if (typeof THREE === 'undefined' || !sceneRef) return;
+  if (window.PP_LITE) return;                       // phones: plain blocks
   const old = sceneRef.getObjectByName('campus-decor'); if (old) sceneRef.remove(old);
   _cdSeed = 11;
   const g = new THREE.Group(); g.name = 'campus-decor';

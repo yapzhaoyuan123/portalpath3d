@@ -3,7 +3,7 @@
 
 const AMB = { ready: false, clouds: [], birds: [], people: [], pollen: null, petals: null, jet: null, water: null, ripples: [], stars: null };
 const AMB_BLOCKS = [[-48, 0, 14], [-48, -24, 16], [42, -22, 14], [46, 14, 22], [0, -38, 12], [-18, -40, 15]];
-const AMB_Q = window.PP_LOWQ ? 0.4 : 1;   // fewer animated pieces on weaker phones
+const AMB_Q = window.PP_LOWQ ? 0.25 : 1;   // fewer animated pieces on weaker phones
 let _ambSeed = 5;
 const ambR = () => { _ambSeed = (_ambSeed * 9301 + 49297) % 233280; return _ambSeed / 233280; };
 function ambCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -71,20 +71,21 @@ function buildCampusAmbient(sc) {
   AMB.ready = true; _ambSeed = 5;
   const root = new THREE.Group(); root.name = 'campus-ambient'; sc.add(root);
 
-  const dome = sc.getObjectByName('portal-sky-dome'); if (dome) dome.material.map = ambSkyTexture();
+  const dome = sc.getObjectByName('portal-sky-dome'); if (dome) { if (dome.material.map) dome.material.map.dispose(); dome.material.map = ambSkyTexture(); }
   const ground = sc.getObjectByName('portal-campus-ground');
-  if (ground) { const t = ambGroundTexture(); ground.material.map = t; ground.material.roughness = 0.9; ground.material.metalness = 0; ground.material.needsUpdate = true; }
+  if (ground) { const t = ambGroundTexture(); if (ground.material.map) ground.material.map.dispose(); ground.material.map = t; ground.material.roughness = 0.9; ground.material.metalness = 0; ground.material.needsUpdate = true; }
   sc.fog = new THREE.FogExp2(0x9a5a7a, 0.0014);
 
   sc.traverse((o) => {                                                  // warm up the blue lighting
     if (o.isAmbientLight) { o.color.set(0xfff0e0); o.intensity = 1.0; }
     if (o.isDirectionalLight) { const h = o.color.getHex(); if (h === 0x7dd3fc) { o.color.set(0xffd9a8); o.intensity = 1.5; } else { o.color.set(0xf0abfc); o.intensity = 0.6; } }
     if (o.isMesh && o.geometry && o.geometry.type === 'RingGeometry' && o.geometry.parameters.innerRadius === 25) o.material.color.set(0xf59e0b);
-    if (o.name === 'portal-tree') o.visible = false;                    // replaced by the varied trees below
+    if (o.name === 'portal-tree' && !window.PP_LITE) o.visible = false;   // replaced by the varied trees below
   });
   root.add(new THREE.HemisphereLight(0xffc9a8, 0x2f5d3a, 0.55));
 
   const sun = ambGlow('rgba(255,236,170,1)', 130); sun.position.set(-190, 38, -170); root.add(sun);   // setting sun
+  if (window.PP_LITE) { AMB.lite = true; return; }                          // phones: static sky, ground and light only
 
   const sp = new Float32Array(300 * 3);                                  // twinkling stars
   for (let i = 0; i < 300; i++) { const a = ambR() * 6.28, e = 0.35 + ambR() * 1.1, r = 330; sp[i * 3] = Math.cos(a) * Math.cos(e) * r; sp[i * 3 + 1] = Math.sin(e) * r; sp[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r; }
@@ -154,7 +155,7 @@ function buildCampusAmbient(sc) {
 }
 
 function updateCampusAmbient(t) {
-  if (!AMB.ready) return;
+  if (!AMB.ready || AMB.lite) return;
   AMB.stars.material.opacity = 0.55 + 0.35 * Math.sin(t * 1.7);
   AMB.clouds.forEach((c) => { const u = c.userData, a = u.ang + t * u.sp; c.position.set(Math.cos(a) * u.rad, u.y, Math.sin(a) * u.rad); c.rotation.y = -a; });
   AMB.birds.forEach((b) => {

@@ -672,7 +672,7 @@ function initThreeJS() {
 
   renderer = new THREE.WebGLRenderer({ antialias: !window.PP_LOWQ });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.PP_MOBILE ? 1.5 : 2));
+  renderer.setPixelRatio(window.PP_LITE ? 0.85 : window.PP_LOWQ ? 1 : Math.min(window.devicePixelRatio, window.PP_MOBILE ? 1.25 : 2));
   container.appendChild(renderer.domElement);
 
   controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1010,6 +1010,7 @@ function setCameraView(mode) {
   if (typeof walkCamOnMode === 'function') walkCamOnMode(cameraMode);
 }
 
+let _ppSkip = false;
 function renderLoop() {
   requestAnimationFrame(renderLoop);
   if (pathController) pathController.update();
@@ -1017,9 +1018,10 @@ function renderLoop() {
     updateCameraFollow();
   }
   if (controls) controls.update();
+  try { if (typeof bcStep === 'function') bcStep(); } catch (e) { /* level explorer is optional */ }
+  if (window.PP_LOWQ) { _ppSkip = !_ppSkip; if (_ppSkip) return; }   // phones: draw every other frame (about 30 fps) to stay cool and smooth
   try { if (typeof updateCampusAmbient === 'function') updateCampusAmbient(performance.now() / 1000); } catch (e) { /* background is optional */ }
   try { if (typeof updateCampusLife === 'function') updateCampusLife(performance.now() / 1000); } catch (e) { /* campus life is optional */ }
-  try { if (typeof bcStep === 'function') bcStep(); } catch (e) { /* level explorer is optional */ }
   try { updateRoomLabels(); } catch (e) { /* labels are cosmetic */ }
   if (renderer && scene && camera) renderer.render(scene, camera);
 }
