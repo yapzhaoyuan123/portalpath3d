@@ -32,7 +32,6 @@ function bcNearestLabel(mesh, labels) {
 
 // Door + two windows on the wall of a room that faces the building centre (the corridor).
 function bcAddDoorAndWindows(room, w, d, h) {
-  if (window.PP_LITE) return;
   const p = room.position;
   const horizontal = Math.abs(p.x) > Math.abs(p.z);
   const nx = horizontal ? -Math.sign(p.x || 1) : 0;
@@ -131,7 +130,6 @@ function bcGlassWall(wall) {
   const g = wall.parent, r = wall.geometry.parameters.radiusTop, h = wall.geometry.parameters.height;
   wall.userData.bcBase = true;
   wall.material = new THREE.MeshStandardMaterial({ color: BC_GLASS, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, roughness: 0.1 });
-  if (window.PP_LITE) return;                                          // phones: just the glass band
   const postMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
   const n = 24;
   for (let i = 0; i < n; i++) {
@@ -364,7 +362,8 @@ function bcApply() {
     o.userData.bcHide = !vis;
     o.visible = vis;
   });
-  bcTags.forEach((t, i) => { t.visible = !walking && (bcSel === null || i <= bcSel); });
+  bcTags.forEach((t, i) => { t.visible = !walking && (bcSel === null || i === bcSel); });   // one level selected: show only its own tag
+  scene.traverse((o) => { if (o.isSprite && (o.scale.x === 15 || o.scale.x === 14) && Math.abs(o.position.x) < 1 && Math.abs(o.position.z) < 1) o.visible = walking || (bcSel === null && o.scale.x === 15); });   // big signs in the middle of Block C: hidden while a level is open
   if (bcHud) bcHud.querySelectorAll('button').forEach((b) => {
     const on = (b.dataset.level === 'all' && bcSel === null) || b.dataset.level === String(bcSel);
     b.style.background = on ? '#f59e0b' : '#1e293b';

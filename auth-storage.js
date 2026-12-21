@@ -24,16 +24,24 @@ const DEFAULT_SEED_ACCOUNTS = [
   }
 ];
 
+// Read one saved copy. Returns null when it is missing, damaged or empty.
+function readAccountList(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(list) && list.length > 0 ? list : null;
+  } catch (err) {
+    return null;
+  }
+}
+
 function loadAllAccounts() {
   try {
-    const primaryRaw = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
-    const backupRaw = localStorage.getItem(STORAGE_KEY_BACKUP);
-    let list = primaryRaw ? JSON.parse(primaryRaw) : (backupRaw ? JSON.parse(backupRaw) : null);
+    const primary = readAccountList(STORAGE_KEY_ACCOUNTS);
+    if (primary) return primary;
 
-    if (!Array.isArray(list) || list.length === 0) {
-      list = [...DEFAULT_SEED_ACCOUNTS];
-      saveAllAccounts(list);
-    }
+    // Main copy missing or damaged: use the backup copy, then repair the main copy
+    const list = readAccountList(STORAGE_KEY_BACKUP) || [...DEFAULT_SEED_ACCOUNTS];
+    saveAllAccounts(list);
     return list;
   } catch (err) {
     console.warn('Account storage read error, falling back to defaults:', err);

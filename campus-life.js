@@ -47,7 +47,6 @@ function lifeCap(scale) {                                         // graduation 
 
 function buildCampusLife(sc) {
   if (typeof THREE === 'undefined' || !sc || LIFE.ready) return;
-  if (window.PP_LITE) return;                       // phones: no animated campus life
   LIFE.ready = true;
   const root = new THREE.Group(); root.name = 'campus-life'; sc.add(root);
 

@@ -672,7 +672,7 @@ function initThreeJS() {
 
   renderer = new THREE.WebGLRenderer({ antialias: !window.PP_LOWQ });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(window.PP_LITE ? 0.85 : window.PP_LOWQ ? 1 : Math.min(window.devicePixelRatio, window.PP_MOBILE ? 1.25 : 2));
+  renderer.setPixelRatio(window.PP_LOWQ ? 1 : Math.min(window.devicePixelRatio, window.PP_MOBILE ? 1.25 : 2));
   container.appendChild(renderer.domElement);
 
   controls = new THREE.OrbitControls(camera, renderer.domElement);

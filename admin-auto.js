@@ -187,10 +187,17 @@ function adminUpdateWalkSpeed(val) {
 }
 
 function adminResetStudioDefaults() {
+  // Put the original names back on every renamed classroom
+  const originals = Object.assign({}, DEFAULT_CLASSROOMS, LEVEL2_CLASSROOMS, LEVEL3_CLASSROOMS, LEVEL4_CLASSROOMS);
+  Object.keys(ADMIN_SETTINGS.renamedRooms || {}).forEach((code) => {
+    if (CLASSROOMS[code] && originals[code]) CLASSROOMS[code].name = originals[code].name;
+  });
+
   ADMIN_SETTINGS = JSON.parse(JSON.stringify(DEFAULT_ADMIN_SETTINGS));
   saveAdminStudioSettings();
   renderAdminStudioControls();
   applyAdminSettingsToScene();
+  if (typeof rebuildCampusRooms === 'function') rebuildCampusRooms();
 
   const feedback = document.getElementById('admin-studio-feedback');
   if (feedback) {

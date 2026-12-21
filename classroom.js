@@ -55,6 +55,7 @@ function buildClassroomsAndZones(scene) {
   const c1ZoneMat = new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.7 });
 
   Object.values(CLASSROOMS).forEach((info) => {
+    if (['C2', 'C3', 'C4'].includes(info.floor)) return;   // Levels 2 to 4 are built by main.js on their own floors
     const isBlockB = info.block === 'Block-B';
     const isC1 = info.floor === 'C1' || info.y >= 5;
     const roomW = info.code === 'CG-06' ? 6.5 : 4.8;
