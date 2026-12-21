@@ -1,7 +1,7 @@
 // sw.js - service worker: makes PortalPath 3D installable and usable offline.
 // Local files are saved on install. Libraries from the web (Three.js, Tailwind, icons, images) are saved the first time
 // they load, so after ONE online visit the app also opens without internet.
-const CACHE = 'portalpath-v2';   // change this number (v2, v3 ...) whenever you publish new code
+const CACHE = 'portalpath-v3';   // change this number (v2, v3 ...) whenever you publish new code
 const CORE = ['./', './index.html', './Style.css', './mobile.css', './manifest.json',
   './admin-auto.js', './auth-storage.js', './block-c-style.js', './building-layout.js', './campus-ambient.js', './campus-background.js',
   './campus-decor.js', './campus-life.js', './classroom.js', './human-avatar.js', './main.js', './mobile.js', './path-finder.js',
